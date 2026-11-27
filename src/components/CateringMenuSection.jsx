@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo, useEffect } from 'react';
 import { useCatering } from '../context/CateringContext';
 import { CATERING_CATEGORIES } from '../data/cateringMenuData';
 import { CATEGORY_IMAGES, getDishImage } from '../data/cateringMedia';
@@ -7,10 +7,12 @@ import {
   Search, 
   Check, 
   ChevronRight, 
+  ChevronLeft,
   Plus, 
   X,
   BookOpen,
-  MessageCircle
+  MessageCircle,
+  ArrowUp
 } from 'lucide-react';
 
 export const CateringMenuSection = () => {
@@ -36,6 +38,43 @@ export const CateringMenuSection = () => {
     if (!selectedCategoryId) return null;
     return (categories || CATERING_CATEGORIES).find(c => c.id === selectedCategoryId) || null;
   }, [categories, selectedCategoryId]);
+
+  // Current category index for previous / next navigation
+  const currentCatIndex = useMemo(() => {
+    if (!activeCategory) return -1;
+    return visibleCategories.findIndex(c => c.id === activeCategory.id);
+  }, [activeCategory, visibleCategories]);
+
+  const prevCat = currentCatIndex > 0 ? visibleCategories[currentCatIndex - 1] : null;
+  const nextCat = currentCatIndex >= 0 && currentCatIndex < visibleCategories.length - 1 ? visibleCategories[currentCatIndex + 1] : null;
+
+  // Instant zero-delay selection & scroll
+  const handleSelectCategory = (catId) => {
+    setSelectedCategoryId(catId);
+    // Instant scroll on the very next tick without animation delay
+    setTimeout(() => {
+      const element = document.getElementById('category-dishes-view');
+      if (element) {
+        const yOffset = -70;
+        const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'auto' });
+      }
+    }, 10);
+  };
+
+  // Immediate scroll effect on category change
+  useEffect(() => {
+    if (selectedCategoryId) {
+      requestAnimationFrame(() => {
+        const element = document.getElementById('category-dishes-view');
+        if (element) {
+          const yOffset = -70;
+          const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'auto' });
+        }
+      });
+    }
+  }, [selectedCategoryId]);
 
   // Items to display (either matching active category or matching global search query)
   const isSearching = searchQuery.trim().length > 0;
@@ -207,7 +246,7 @@ export const CateringMenuSection = () => {
           <div className="space-y-10">
 
             {/* 5 CATEGORIES IN 1 ROW WITH RELEVANT PHOTO */}
-            <div className="space-y-4">
+            <div id="categories-grid-top" className="space-y-4 scroll-mt-24">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <h3 className="font-royal text-xl sm:text-2xl font-bold text-[#0b1a30]">
@@ -218,7 +257,7 @@ export const CateringMenuSection = () => {
                   </span>
                 </div>
                 <span className="text-xs text-stone-500 font-medium hidden sm:inline-block">
-                  Click any category to explore dishes below
+                  Click any category to immediately view its options
                 </span>
               </div>
 
@@ -230,14 +269,8 @@ export const CateringMenuSection = () => {
                   return (
                     <div
                       key={cat.id}
-                      onClick={() => {
-                        setSelectedCategoryId(cat.id);
-                        const element = document.getElementById('category-dishes-view');
-                        if (element) {
-                          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                      }}
-                      className={`group relative rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 flex flex-col justify-between ${
+                      onClick={() => handleSelectCategory(cat.id)}
+                      className={`group relative rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 flex flex-col justify-between ${
                         isSelected
                           ? 'bg-[#0b1a30] text-white ring-4 ring-[#dfc17b] shadow-xl transform -translate-y-1'
                           : 'bg-white text-stone-800 border-2 border-stone-200/90 hover:border-[#dfc17b] hover:shadow-lg hover:-translate-y-0.5'
@@ -308,9 +341,78 @@ export const CateringMenuSection = () => {
             {activeCategory && (
               <div 
                 id="category-dishes-view" 
-                className="bg-white rounded-3xl border-2 border-[#dfc17b] shadow-xl p-5 sm:p-8 space-y-6 scroll-mt-24 animate-fadeIn"
+                className="bg-white rounded-3xl border-2 border-[#dfc17b] shadow-xl p-5 sm:p-8 space-y-6 scroll-mt-20"
               >
-                
+                {/* Quick Category Bar (Instant 0ms switching) */}
+                <div className="pb-3 border-b border-stone-200/80">
+                  <div className="flex items-center justify-between gap-3 mb-2.5">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-3.5 h-3.5 text-[#dfc17b]" />
+                      <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+                        Quick Category Switcher:
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {prevCat && (
+                        <button
+                          onClick={() => setSelectedCategoryId(prevCat.id)}
+                          className="text-[11px] font-bold text-stone-600 hover:text-[#0b1a30] bg-[#fcfaf6] hover:bg-[#f5eedd] px-2.5 py-1 rounded-lg border border-stone-200 flex items-center gap-1 transition-all cursor-pointer"
+                          title={`Previous: ${prevCat.name}`}
+                        >
+                          <ChevronLeft className="w-3 h-3" />
+                          <span className="hidden sm:inline">{prevCat.name}</span>
+                          <span className="sm:hidden">Prev</span>
+                        </button>
+                      )}
+
+                      {nextCat && (
+                        <button
+                          onClick={() => setSelectedCategoryId(nextCat.id)}
+                          className="text-[11px] font-bold text-stone-600 hover:text-[#0b1a30] bg-[#fcfaf6] hover:bg-[#f5eedd] px-2.5 py-1 rounded-lg border border-stone-200 flex items-center gap-1 transition-all cursor-pointer"
+                          title={`Next: ${nextCat.name}`}
+                        >
+                          <span className="hidden sm:inline">{nextCat.name}</span>
+                          <span className="sm:hidden">Next</span>
+                          <ChevronRight className="w-3 h-3" />
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() => {
+                          const el = document.getElementById('categories-grid-top');
+                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                        className="text-[11px] font-bold text-[#0b1a30] hover:text-[#b39352] flex items-center gap-1 cursor-pointer bg-[#fcfaf6] px-2.5 py-1 rounded-lg border border-[#dfc17b]/40 shadow-xs ml-1"
+                      >
+                        <ArrowUp className="w-3 h-3 text-[#dfc17b]" />
+                        <span className="hidden sm:inline">Back to Categories Grid</span>
+                        <span className="sm:hidden">Grid</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Horizontal Scrollable Pills */}
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
+                    {visibleCategories.map((c) => {
+                      const isActive = c.id === activeCategory.id;
+                      return (
+                        <button
+                          key={c.id}
+                          onClick={() => setSelectedCategoryId(c.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                            isActive
+                              ? 'bg-[#0b1a30] text-[#fcfaf6] ring-2 ring-[#dfc17b] shadow-md'
+                              : 'bg-[#fcfaf6] text-stone-700 hover:bg-[#f5eedd] border border-stone-200 hover:border-[#dfc17b]/50'
+                          }`}
+                        >
+                          {c.name} <span className="opacity-70 text-[10px]">({c.items.length})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Active Category Header Banner */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-[#dfc17b]/30">
                   <div className="space-y-1.5">
