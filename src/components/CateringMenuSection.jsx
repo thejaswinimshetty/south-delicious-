@@ -96,7 +96,7 @@ export const CateringMenuSection = () => {
       });
     });
     return results;
-  }, [searchQuery, isSearching]);
+  }, [categories, searchQuery, isSearching]);
 
   // WhatsApp Inquiry with selected items
   const handleWhatsAppMenuInquiry = () => {

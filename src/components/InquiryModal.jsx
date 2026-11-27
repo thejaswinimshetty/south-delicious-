@@ -90,7 +90,7 @@ export const InquiryModal = () => {
       })).filter(cat => cat.items.length > 0);
     }
     return cats;
-  }, [selectedGroupId, dishSearch]);
+  }, [categories, selectedGroupId, dishSearch]);
 
   if (!inquiryModalOpen) return null;
 

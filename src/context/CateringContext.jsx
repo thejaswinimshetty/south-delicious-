@@ -207,6 +207,26 @@ export const CateringProvider = ({ children }) => {
     localStorage.removeItem('sdc_admin_auth');
   }, []);
 
+  // Multi-tab real-time sync across user and admin pages
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (!e.newValue) return;
+      try {
+        if (e.key === 'sdc_categories') setCategories(JSON.parse(e.newValue));
+        if (e.key === 'sdc_packages') setPackages(JSON.parse(e.newValue));
+        if (e.key === 'sdc_products') setProducts(JSON.parse(e.newValue));
+        if (e.key === 'sdc_gallery') setGallery(JSON.parse(e.newValue));
+        if (e.key === 'sdc_inquiries') setInquiries(JSON.parse(e.newValue));
+        if (e.key === 'sdc_master_menu') setMasterMenu(JSON.parse(e.newValue));
+      } catch (err) {
+        console.error('Storage sync error:', err);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
   // Packages CRUD
   const addPackage = (pkg) => {
     const newPkg = {

@@ -59,10 +59,10 @@ export const Hero = () => {
               <div className="p-2.5 sm:p-3 rounded-3xl bg-gradient-to-tr from-[#dfc17b] via-[#f3e9d2] to-[#cbb079] shadow-2xl">
                 <div className="relative rounded-2xl overflow-hidden bg-white aspect-[4/3] sm:aspect-square flex items-center justify-center group">
                   
-                  {/* High Quality Eye-Catching Authentic Feast Photo */}
+                  {/* High Quality Eye-Catching 100% Pure Veg Feast Photo */}
                   <img 
-                    src="https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&w=1200&q=80" 
-                    alt="Authentic South Indian Royal Banana Leaf Feast" 
+                    src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=1200&q=80" 
+                    alt="Authentic 100% Pure Veg South Indian Masala Dosa Feast with Sambar and Chutneys" 
                     className="w-full h-full object-cover brightness-100 group-hover:scale-105 transition-transform duration-700"
                   />
                 </div>
