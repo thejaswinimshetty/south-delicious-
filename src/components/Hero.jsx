@@ -63,32 +63,8 @@ export const Hero = () => {
                   <img 
                     src="https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&w=1200&q=80" 
                     alt="Authentic South Indian Royal Banana Leaf Feast" 
-                    className="w-full h-full object-cover brightness-95 group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover brightness-100 group-hover:scale-105 transition-transform duration-700"
                   />
-                  
-                  {/* Subtle Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-
-                  {/* Floating Luxury Eye-Catching Badge */}
-                  <div className="absolute bottom-4 left-4 right-4 bg-[#0b1a30]/90 backdrop-blur-md border border-[#dfc17b]/70 p-3 rounded-2xl shadow-2xl flex items-center justify-between text-white">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#dfc17b] to-[#b39352] text-[#0b1a30] flex items-center justify-center font-extrabold text-sm shadow">
-                        ★
-                      </div>
-                      <div>
-                        <div className="font-royal text-xs sm:text-sm font-bold text-[#fcfaf6] leading-tight">
-                          Authentic Traditional Feast
-                        </div>
-                        <div className="text-[10px] text-[#dfc17b] font-semibold">
-                          100% Pure Veg • Since 2014
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#dfc17b] text-[#0b1a30] shadow uppercase tracking-wider">
-                      Royal Taste
-                    </span>
-                  </div>
-
                 </div>
               </div>
 
